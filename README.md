@@ -1,6 +1,6 @@
 # Moussa Kids
 
-Learn, play, explore and create. A free game for children from 1 to 8 years old, in French, English, Spanish, Portuguese and Chinese. Turkish is on its way.
+Learn, play, explore and create. A free game for children from 1 to 8 years old, in French, English, Spanish, Portuguese, Chinese and Turkish.
 
 **Play: https://moussakidsapp.github.io**
 

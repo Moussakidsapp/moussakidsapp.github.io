@@ -66,9 +66,9 @@ input,textarea{-webkit-user-select:text;user-select:text}#t{max-width:300px;text
   (async () => {
     try {
       window.moussaStep('pictures');
-      await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 13993362) + '%');
+      await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 14183226) + '%');
       // the voice of the language in use first, the others while the child plays
-      const langs = ["en", "es", "fr", "pt", "zh"];
+      const langs = ["en", "es", "fr", "pt", "tr", "zh"];
       let lang = navigator.language.slice(0, 2);
       try {
         const st = JSON.parse(JSON.parse(localStorage.getItem('flutter.moussa.v1')));
