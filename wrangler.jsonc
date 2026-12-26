@@ -1,0 +1,13 @@
+{
+  // The anonymous statistics service (folder "stats"). Cloudflare builds it again at every push.
+  "name": "moussakidsapp-github-io",
+  "main": "stats/src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // no request logs: they would hold visitors' addresses
+  "observability": { "enabled": false },
+  "vars": { "GAME_SITE": "https://moussakidsapp.github.io" },
+  "durable_objects": { "bindings": [{ "name": "TOTALS", "class_name": "Totals" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Totals"] }]
+}

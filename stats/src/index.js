@@ -1,3 +1,4 @@
+import { DurableObject } from 'cloudflare:workers';
 import { mustAsk, rowsOf } from './count.js';
 import { csv, report } from './report.js';
 import { loginPage, page } from './page.js';
@@ -6,8 +7,20 @@ const TABLES = [
   'CREATE TABLE IF NOT EXISTS counts (day TEXT NOT NULL, metric TEXT NOT NULL, key TEXT NOT NULL, dim TEXT NOT NULL, val TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, metric, key, dim, val)) WITHOUT ROWID',
   'CREATE TABLE IF NOT EXISTS guard (hour TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID',
 ];
-let ready;
-const db = env => (ready ??= env.DB.batch(TABLES.map(t => env.DB.prepare(t))).catch(e => { ready = undefined; throw e; }));
+
+/** The totals live in one small database inside this Worker, so there is nothing else to set up in Cloudflare. */
+export class Totals extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    for (const t of TABLES) ctx.storage.sql.exec(t);
+  }
+
+  /** Runs statements, each [text, ...values], all or none, and gives the rows of every one. */
+  run(statements) {
+    return this.ctx.storage.transactionSync(() => statements.map(([text, ...values]) => this.ctx.storage.sql.exec(text, ...values).toArray()));
+  }
+}
+const db = (env, ...statements) => env.TOTALS.getByName('totals').run(statements);
 
 // Too many messages from one place in a minute are ignored. Addresses stay in memory for that minute and are never written down.
 let minute = 0;
@@ -51,13 +64,12 @@ const html = (b, status, more) => send(b, 'text/html; charset=utf-8', status, mo
 async function login(req, env, ip) {
   if (req.headers.get('origin') !== new URL(req.url).origin) return html(loginPage('Please sign in from this page.'), 403);
   if (!strong(env)) return html(loginPage('Your password is missing or shorter than 12 characters. Change ADMIN_PASSWORD in Cloudflare, under Settings, Variables and secrets.'), 503);
-  await db(env);
   const hour = new Date().toISOString().slice(0, 13);
-  const tries = (await env.DB.prepare('SELECT n FROM guard WHERE hour = ?').bind(hour).first())?.n ?? 0;
+  const tries = (await db(env, ['SELECT n FROM guard WHERE hour = ?', hour]))[0][0]?.n ?? 0;
   if (tooMany(ip, 'login', 6) || tries >= 200) return html(loginPage('Too many tries. Please wait a little.'), 429);
   const typed = (await req.formData()).get('password');
   if (!(await same(typed ?? '', env.ADMIN_PASSWORD))) {
-    await env.DB.batch([env.DB.prepare('INSERT INTO guard VALUES (?, 1) ON CONFLICT DO UPDATE SET n = n + 1').bind(hour), env.DB.prepare('DELETE FROM guard WHERE hour < ?').bind(new Date(Date.now() - 864e5).toISOString().slice(0, 13))]);
+    await db(env, ['INSERT INTO guard VALUES (?, 1) ON CONFLICT DO UPDATE SET n = n + 1', hour], ['DELETE FROM guard WHERE hour < ?', new Date(Date.now() - 864e5).toISOString().slice(0, 13)]);
     return html(loginPage('That is not the right password.'), 401);
   }
   const until = String(Date.now() + DAYS * 864e5);
@@ -74,9 +86,7 @@ async function count(req, env, country, ip) {
   if (mustAsk(country) && m?.ok !== true) return 204; // a parent has to agree first: nothing is kept
   const rows = rowsOf(m, country);
   if (!rows) return 400;
-  await db(env);
-  const add = env.DB.prepare('INSERT INTO counts VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET n = n + excluded.n');
-  await env.DB.batch(rows.map(r => add.bind(...r)));
+  await db(env, ...rows.map(r => ['INSERT INTO counts VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET n = n + excluded.n', ...r]));
   return 204;
 }
 
@@ -99,8 +109,7 @@ export default {
         if (!known) return send('{"error":"sign in"}', 'application/json', 401);
         const ok = d => /^\d{4}-\d\d-\d\d$/.test(d ?? ''), a = url.searchParams.get('from'), b = url.searchParams.get('to');
         if (!ok(a) || !ok(b) || a > b) return send('{"error":"dates"}', 'application/json', 400);
-        await db(env);
-        const rows = (await env.DB.prepare('SELECT day, metric, key, dim, val, n FROM counts WHERE day BETWEEN ? AND ? ORDER BY day, metric, key, dim, val').bind(a, b).all()).results;
+        const [rows] = await db(env, ['SELECT day, metric, key, dim, val, n FROM counts WHERE day BETWEEN ? AND ? ORDER BY day, metric, key, dim, val', a, b]);
         return url.pathname === '/data' ? send(JSON.stringify(report(rows)), 'application/json') : send(csv(rows), 'text/csv; charset=utf-8', 200, { 'content-disposition': `attachment; filename="moussa-kids-${a}-to-${b}.csv"` });
       }
       return send('Not found', 'text/plain', 404);

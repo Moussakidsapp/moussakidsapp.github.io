@@ -3,11 +3,12 @@
   "private": true,
   "description": "Anonymous counting and the private statistics page for Moussa Kids",
   "type": "module",
-  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev", "test": "node --test \"test/*.test.js\"" },
-  "devDependencies": { "wrangler": "4.177.0" },
-  "cloudflare": {
-    "bindings": {
-      "ADMIN_PASSWORD": { "description": "The password for your statistics page. Choose at least 12 characters and keep it to yourself." }
-    }
+  "scripts": {
+    "dev": "wrangler dev --config ../wrangler.jsonc",
+    "deploy": "wrangler deploy --config ../wrangler.jsonc",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
   }
 }
