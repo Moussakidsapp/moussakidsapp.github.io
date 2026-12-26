@@ -80,5 +80,33 @@
   document.createElement = (tag, o) => String(tag).toLowerCase() === 'audio' ? new Clip() : create(tag, o);
   window.Audio = Clip;
   window.AudioContext = window.webkitAudioContext = function () { return shared; };
+
+  // The microphone for "Learning to speak". The sound goes to the game as plain numbers and is never stored or sent.
+  let mic = null;
+  const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) { /* older phones */ } };
+  const release = m => { m.node?.disconnect(); m.from?.disconnect(); m.stream?.getTracks().forEach(t => t.stop()); m.ctx.close().catch(() => {}); session('playback'); wake(); };
+  window.moussaMic = {
+    async start(onSound) {
+      window.moussaMic.stop();
+      if (!navigator.mediaDevices?.getUserMedia) return 0;
+      session('play-and-record');
+      const m = mic = { ctx: new Ctx() };   // opened while the touch still counts
+      try {
+        m.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        if (mic !== m) { release(m); return 0; }
+        await m.ctx.resume();
+        m.from = m.ctx.createMediaStreamSource(m.stream);
+        m.node = m.ctx.createScriptProcessor(2048, 1, 1);   // old, but every phone has it
+        m.node.onaudioprocess = e => {
+          const f = e.inputBuffer.getChannelData(0), s = new Int16Array(f.length);
+          for (let i = 0; i < f.length; i++) s[i] = Math.max(-1, Math.min(1, f[i])) * 32767;
+          if (mic === m) onSound(s);
+        };
+        m.from.connect(m.node); m.node.connect(m.ctx.destination);
+        return m.ctx.sampleRate;
+      } catch (e) { if (mic === m) mic = null; release(m); return 0; }
+    },
+    stop() { const m = mic; mic = null; if (m) release(m); },
+  };
   window.moussaSound = { context: shared, Clip };
 }

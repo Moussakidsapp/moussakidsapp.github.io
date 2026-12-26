@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Moussa Kids</title>
-<meta name="claude:search" content="Moussa Kids, a playable learning game for children aged 3 to 8 in French and English. Children join Moussa and his animal friends for letters, numbers, animals, logic, colours and weather games, a colouring studio, a village adventure and a daily challenge, in a bright 3D cartoon style.">
+<meta name="claude:search" content="Moussa Kids, a playable learning game for children aged 1 to 8 in French, English, Spanish, Portuguese, Chinese and Turkish. Children join Moussa and his animal friends for letters, numbers, animals, logic, colours and weather games, a colouring studio, a village adventure and a daily challenge, in a bright 3D cartoon style.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="description" content="Moussa Kids : apprendre, jouer, explorer et créer. Learn, play, explore and create.">
+<meta name="description" content="Moussa Kids: learn, play, explore and create. A free learning game for children from 1 to 8, in six languages, on iPhone and Android.">
 <meta name="theme-color" content="#2f9df4">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Moussa Kids"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -66,7 +66,7 @@ input,textarea{-webkit-user-select:text;user-select:text}#t{max-width:300px;text
   (async () => {
     try {
       window.moussaStep('pictures');
-      await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 10901618) + '%');
+      await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 13993362) + '%');
       // the voice of the language in use first, the others while the child plays
       const langs = ["en", "es", "fr", "pt", "zh"];
       let lang = navigator.language.slice(0, 2);
@@ -76,7 +76,7 @@ input,textarea{-webkit-user-select:text;user-select:text}#t{max-width:300px;text
       } catch (e) { /* first visit */ }
       if (!langs.includes(lang)) lang = 'fr';
       window.moussaStep('voices');
-      await voice(lang, n => bar.style.width = Math.min(96, 70 + 26 * n / 8801141) + '%');
+      await voice(lang, n => bar.style.width = Math.min(96, 70 + 26 * n / 17222336) + '%');
       window.addEventListener('flutter-first-frame', () => document.getElementById('w').remove());
       // on its own web address the game stays on the phone and opens offline; inside another page browsers do not allow it
       if (window.top === window.self && navigator.serviceWorker) window.addEventListener('flutter-first-frame', async () => {
