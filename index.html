@@ -76,7 +76,7 @@ input,textarea{-webkit-user-select:text;user-select:text}#t{max-width:300px;text
       } catch (e) { /* first visit */ }
       if (!langs.includes(lang)) lang = 'fr';
       window.moussaStep('voices');
-      await voice(lang, n => bar.style.width = Math.min(96, 70 + 26 * n / 8361573) + '%');
+      await voice(lang, n => bar.style.width = Math.min(96, 70 + 26 * n / 8801141) + '%');
       window.addEventListener('flutter-first-frame', () => document.getElementById('w').remove());
       // on its own web address the game stays on the phone and opens offline; inside another page browsers do not allow it
       if (window.top === window.self && navigator.serviceWorker) window.addEventListener('flutter-first-frame', async () => {
