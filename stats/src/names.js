@@ -62,5 +62,17 @@ export const NAMES = {
  "home_cards": "Home: the cards",
  "home_play": "Home: the game",
  "sport_cards": "Sports: the cards",
- "sport_play": "Sports: the game"
+ "sport_play": "Sports: the game",
+ "abc_first": "The first letter",
+ "num_sub": "Taking away",
+ "num_clock": "The clock",
+ "log_jigsaw": "Jigsaw puzzles",
+ "log_sort": "Sorting",
+ "lang_opp": "Opposites",
+ "feel_cards": "Feelings: the cards",
+ "feel_play": "Feelings: the game",
+ "habit_cards": "Good habits: the cards",
+ "habit_play": "Good habits: the game",
+ "drum": "The drum",
+ "xylo": "The xylophone"
 };
