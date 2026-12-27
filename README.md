@@ -30,6 +30,8 @@ Tap a flag on the first screen. It can be changed later in the parent area.
 
 What a child does stays on the device: progress, drawings and settings. The speaking game uses the microphone only after a parent allows it, and the recording is never kept or sent.
 
+The game counts anonymous numbers to make it better: visits, games played, playing time, age group, language, country and type of device. They are added to totals, with no name and no number for a child or a phone. A parent can switch this off in the parent area. In the European Union, Iceland, Liechtenstein, Norway, the United Kingdom and Switzerland it stays off until a parent switches it on.
+
 ## About the voices
 
 The voices are made by a computer. Please tell us if a word sounds wrong.
