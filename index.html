@@ -93,7 +93,7 @@ new MutationObserver(() => { const m = [...document.querySelectorAll('meta[name=
       window.moussaStep('update');
       if (sw?.controller && await newest(3000, 25000)) return fresh();
       window.moussaStep('pictures');
-      await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 15527903) + '%');
+      await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 15802446) + '%');
       // the voice of the language in use first, the others while the child plays
       const langs = ["en", "es", "fr", "pt", "tr", "zh"];
       let lang = navigator.language.slice(0, 2);
@@ -103,7 +103,7 @@ new MutationObserver(() => { const m = [...document.querySelectorAll('meta[name=
       } catch (e) { /* first visit */ }
       if (!langs.includes(lang)) lang = 'fr';
       window.moussaStep('voices');
-      await voice(lang, n => bar.style.width = Math.min(96, 70 + 26 * n / 17258925) + '%');
+      await voice(lang, n => bar.style.width = Math.min(96, 70 + 26 * n / 20528234) + '%');
       window.addEventListener('flutter-first-frame', () => document.getElementById('w').remove());
       // on its own web address the game stays on the phone and opens offline; inside another page browsers do not allow it
       if (window.top === window.self && navigator.serviceWorker) window.addEventListener('flutter-first-frame', async () => {
