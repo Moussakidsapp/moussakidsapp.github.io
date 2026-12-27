@@ -67,8 +67,31 @@ new MutationObserver(() => { const m = [...document.querySelectorAll('meta[name=
   // one voice pack for each language, loaded when that language is first heard
   const voices = {};
   const voice = (l, onPart) => voices[l] ??= pack(`voice_${l}.json`, onPart).catch(e => { delete voices[l]; throw e; });
+  // New versions show by themselves. On opening, the phone asks for one and waits a moment for it; a child who is
+  // already playing is never interrupted: then it shows the next time the game is opened or comes back to the front.
+  const sw = navigator.serviceWorker; let newer = false;
+  const fresh = () => { newer = false; location.reload(); };
+  if (sw?.controller) sw.addEventListener('controllerchange', () => newer = true);
+  sw?.addEventListener('message', e => e.ports[0]?.postMessage('ok'));
+  async function newest(ask, load) {   // true when a newer version is ready
+    const reg = await sw?.getRegistration(); if (!reg || !navigator.onLine) return false;
+    const until = async (ok, ms) => { for (const t = Date.now(); Date.now() - t < ms && !ok();) await new Promise(r => setTimeout(r, 100)); return ok(); };
+    let asked = false; reg.update().catch(() => {}).then(() => asked = true);
+    await until(() => asked || newer, ask);
+    return newer || (reg.installing || reg.waiting ? until(() => newer, load) : false);
+  }
+  let left = 0, touched = false;
+  addEventListener('pointerdown', () => touched = true, true);
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { left = Date.now(); return; }
+    if (!left || Date.now() - left < 60000) return;
+    touched = false;
+    if (newer || await newest(6000, 15000) && !touched) fresh();
+  });
   (async () => {
     try {
+      window.moussaStep('update');
+      if (sw?.controller && await newest(3000, 25000)) return fresh();
       window.moussaStep('pictures');
       await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 15527903) + '%');
       // the voice of the language in use first, the others while the child plays
