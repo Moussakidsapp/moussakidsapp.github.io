@@ -34,6 +34,10 @@ input,textarea{-webkit-user-select:text;user-select:text}#t{max-width:300px;text
 </script>
 <script src="sound.js"></script><script src="install.js"></script>
 <script>
+// the strip behind the clock of the phone takes the colour of the sky on screen
+new MutationObserver(() => { const m = [...document.querySelectorAll('meta[name=theme-color]')].pop(); if (m && document.body.dataset.sky !== m.content) { document.body.dataset.sky = m.content; document.documentElement.style.background = document.body.style.background = m.content; } }).observe(document.head, { subtree: true, childList: true, attributes: true, attributeFilter: ['content'] });
+</script>
+<script>
 {
   const files = {};
   try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); }
@@ -66,7 +70,7 @@ input,textarea{-webkit-user-select:text;user-select:text}#t{max-width:300px;text
   (async () => {
     try {
       window.moussaStep('pictures');
-      await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 14183226) + '%');
+      await pack('core.json', n => bar.style.width = Math.min(70, 4 + 66 * n / 15527903) + '%');
       // the voice of the language in use first, the others while the child plays
       const langs = ["en", "es", "fr", "pt", "tr", "zh"];
       let lang = navigator.language.slice(0, 2);
@@ -76,7 +80,7 @@ input,textarea{-webkit-user-select:text;user-select:text}#t{max-width:300px;text
       } catch (e) { /* first visit */ }
       if (!langs.includes(lang)) lang = 'fr';
       window.moussaStep('voices');
-      await voice(lang, n => bar.style.width = Math.min(96, 70 + 26 * n / 17222336) + '%');
+      await voice(lang, n => bar.style.width = Math.min(96, 70 + 26 * n / 17258925) + '%');
       window.addEventListener('flutter-first-frame', () => document.getElementById('w').remove());
       // on its own web address the game stays on the phone and opens offline; inside another page browsers do not allow it
       if (window.top === window.self && navigator.serviceWorker) window.addEventListener('flutter-first-frame', async () => {

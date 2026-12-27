@@ -20,7 +20,9 @@ The game is in testing. Everyone plays as a guest: no account, no name, no adver
 3. Tap **Add to Home screen**, then **Install**.
 4. Open Moussa Kids from the Home screen once with internet and let it finish loading. After that it also works offline.
 
-Updates arrive by themselves the next time the game is opened with internet.
+Another way is the app file (APK) on the [releases page](https://github.com/Moussakidsapp/moussakidsapp.github.io/releases/latest): download it on the phone, open it, and allow the installation when Android asks. The app file does not update by itself.
+
+Updates of the game in the browser and on the Home screen arrive by themselves the next time the game is opened with internet.
 
 ## Languages
 
